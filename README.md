@@ -3,8 +3,31 @@
 Small gameplay tweaks that make Palworld go down easier. A sibling of
 Palished: Palished polishes the interface, Palatable smooths how the game plays.
 
-**Not released yet.** Nothing here has been published or packaged; the first
-feature is being built and has not been confirmed in game.
+**Not released yet.** Nothing here has been published or packaged.
+
+## What this build does
+
+Two fixes for the Pals of a base. They act on the server: a dedicated server,
+or the host of a solo or co-op game. Players who join need nothing.
+
+- **Trapped Pals are freed.** When a server restarts, every Pal of a base
+  appears at the Palbox in the same instant, and some are pushed under the
+  floor or under the ground, where they stay. A base Pal that is walking
+  somewhere, stands off the walkable ground and has not moved for 45 seconds
+  is put back on the ground at its Palbox. So is a Pal left doing nothing in
+  the pile at the Palbox, a few metres aside.
+- **A Pal sleeps in its bed.** A bed can count a Pal as its sleeper while that
+  Pal sleeps somewhere else. The Pal is laid on its bed, with the call the
+  game itself uses to lay a Pal down.
+
+Settings are in `config.lua`; each fix has its own switch. What the mod does is
+written to `palatable.log` beside it.
+
+## Install
+
+Copy the `Palatable` folder (with `enabled.txt`, `config.lua` and `Scripts`)
+into `Pal/Binaries/Win64/ue4ss/Mods` of the server, then restart it. It needs
+a UE4SS build that has `LoopInGameThreadWithDelay`.
 
 ## What is planned
 
@@ -12,7 +35,7 @@ feature is being built and has not been confirmed in game.
   game's own quick stack still brings them back when the chest holds none.
 - **Less waiting.** Two short animations are skipped while their action is kept.
 
-Every change goes through the game's own requests: Palatable creates no item
+Every change goes through the game's own calls: Palatable creates no item
 and edits no save.
 
 ## Share your experience
