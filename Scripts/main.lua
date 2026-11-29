@@ -52,16 +52,30 @@ local ok, err = pcall(function()
     end
     local settings, refused = rules.settings(config)
     if #refused > 0 then log("config.lua: these values were refused and keep their default: " .. table.concat(refused, ", ")) end
+    for _, k in ipairs(refused) do
+        if k == "pouches.slots" then log("config.lua: pouches.slots was refused, so the pouch change is OFF (it could not be undone)") end
+    end
     local fixes = require("pal_fixes")({ root = root, log = log, valid = valid, later = later, every = every,
         rules = rules, settings = settings })
-    -- The loop starts from the game thread, never from this load thread.
+    -- The optional pouch module may not take the Pal fixes down with it. The reverse stays closed on purpose:
+    -- on an install where the Pal fixes do not load, the one-way pouch change does not start either.
+    local hasPouches, pouches = pcall(function()
+        return require("pouches")({ root = root, log = log, valid = valid, later = later, every = every,
+            settings = settings })
+    end)
+    -- The loops start from the game thread, never from this load thread.
     -- The "loaded" line is the mod's own verdict on its start, written once the start is over.
     later(1000, function()
         local started, why = pcall(fixes.start)
+        local pouched, how = false, pouches
+        if hasPouches then pouched, how = pcall(pouches.start) end
+        local onOff = function(on) return on and "on" or "off" end
         if not started then log("Palatable v" .. VERSION .. " loaded WITH ERRORS: " .. tostring(why))
-        elseif why then log("Palatable v" .. VERSION .. " loaded: pal fixes (rescue " .. (settings.rescue.enabled and "on" or "off")
-            .. ", bed snap " .. (settings.bedSnap.enabled and "on" or "off") .. ")")
-        else log("Palatable v" .. VERSION .. " loaded: nothing to do, both pal fixes are off in config.lua") end
+        elseif not pouched then log("Palatable v" .. VERSION .. " loaded WITH ERRORS: " .. tostring(how))
+        elseif why or how then log("Palatable v" .. VERSION .. " loaded: pal fixes (rescue " .. onOff(why and settings.rescue.enabled)
+            .. ", bed snap " .. onOff(why and settings.bedSnap.enabled) .. "), pouches "
+            .. (how and (settings.pouches.slots .. " slots") or "off"))
+        else log("Palatable v" .. VERSION .. " loaded: nothing to do, everything is off in config.lua") end
     end)
 end)
 if not ok then log("Palatable v" .. VERSION .. " loaded WITH ERRORS: " .. tostring(err)) end

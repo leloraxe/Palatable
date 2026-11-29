@@ -24,4 +24,12 @@ return {
         enabled = true,
         distance = 150,       -- cm from the bed beyond which the Pal is "not in its bed"
     },
+
+    -- Each inventory pouch gives a full row of 6 slots instead of 3. OFF unless you turn it on, because it is
+    -- ONE WAY: the game never takes a slot back, so the bigger inventories stay if you turn this off or remove
+    -- the mod later. Make a backup of the world before the first start with it on.
+    pouches = {
+        enabled = false,
+        slots = 6,            -- 3 to 6
+    },
 }

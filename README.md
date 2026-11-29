@@ -7,7 +7,7 @@ Palished: Palished polishes the interface, Palatable smooths how the game plays.
 
 ## What this build does
 
-Two fixes for the Pals of a base. They act on the server: a dedicated server,
+Two fixes for the Pals of a base, and one optional change. They act on the server: a dedicated server,
 or the host of a solo or co-op game. Players who join need nothing.
 
 - **Trapped Pals are freed.** When a server restarts, every Pal of a base
@@ -20,7 +20,12 @@ or the host of a solo or co-op game. Players who join need nothing.
   Pal sleeps somewhere else. The Pal is laid on its bed, with the call the
   game itself uses to lay a Pal down.
 
-Settings are in `config.lua`; each fix has its own switch. What the mod does is
+- **Pouches give a full row (off by default).** Each inventory pouch adds 6
+  slots to the player's inventory instead of 3. It is one way: the game never
+  takes a slot back, so bigger inventories stay if you turn it off later. Make
+  a backup of the world before you turn it on in `config.lua`.
+
+Settings are in `config.lua`; each change has its own switch. What the mod does is
 written to `palatable.log` beside it.
 
 ## Install

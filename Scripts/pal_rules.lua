@@ -26,6 +26,10 @@ R.defaults = {
         confirmSweeps = 2,    -- seen this many sweeps in a row before acting (the game gets the first try)
         maxTries = 3,         -- snaps of one sleeper on one bed before giving up
     },
+    pouches = {
+        enabled = false,      -- off unless asked for: slots that were given stay when the mod is removed
+        slots = 6,            -- inventory slots per pouch (the game gives 3); 3 to 6, a whole row at most
+    },
 }
 
 -- Numbers from the config replace the defaults; anything else in the config is ignored, and a wrong type keeps
@@ -67,6 +71,16 @@ function R.settings(config)
     if s.rescue.spreadRadius < s.rescue.spawnRadius + 100 then s.rescue.spreadRadius = s.rescue.spawnRadius + 100 end
     whole(s.bedSnap, "confirmSweeps", 1, 1000)
     whole(s.bedSnap, "maxTries", 0, 1000)
+    -- A typo here could not be undone (the game never takes a slot back): a refused number of slots, whatever
+    -- the reason (outside 3 to 6, not a number), turns the pouch change OFF instead of falling back to 6.
+    local badSlots = s.pouches.slots < 3 or s.pouches.slots > 6
+    if badSlots then refused[#refused + 1] = "pouches.slots" end
+    for _, k in ipairs(refused) do badSlots = badSlots or k == "pouches.slots" end
+    if badSlots then
+        s.pouches.slots = R.defaults.pouches.slots
+        s.pouches.enabled = false
+    end
+    whole(s.pouches, "slots", 3, 6)
     table.sort(refused)
     return s, refused
 end

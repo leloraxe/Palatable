@@ -385,7 +385,7 @@ do
     check(ok, "main.lua loads: " .. tostring(err))
     eq(#loops, 1, "one loop"); eq(loops[1].ms, 5000, "every 5 s")
     local all = table.concat(printed)
-    check(all:find("%[Palatable%] Palatable v0%.1%.0%-dev loaded: pal fixes %(rescue on, bed snap on%)\n"), "the loaded line, ended by a newline")
+    check(all:find("%[Palatable%] Palatable v0%.1%.0%-dev loaded: pal fixes %(rescue on, bed snap on%), pouches off\n"), "the loaded line, ended by a newline")
     check(not all:find("WITH ERRORS"), "no error verdict")
     eq(#trapped.moves, 1, "the trapped Pal is rescued through main.lua")
     check(all:find("%[Palatable%] ERROR "), "an error in a sweep is one log line")
@@ -616,12 +616,12 @@ do
         _G.LoopInGameThreadWithDelay = function(ms, fn) return 1 end
         local realPrint = print
         _G.print = function(s) printed[#printed + 1] = s end
-        package.loaded.pal_fixes, package.loaded.pal_rules = nil, nil
+        package.loaded.pal_fixes, package.loaded.pal_rules, package.loaded.pouches = nil, nil, nil
         setup()
         local ok = pcall(dofile, root .. "Scripts/main.lua")
         for _, fn in ipairs(delayed) do fn() end
         _G.print = realPrint
-        package.loaded.pal_fixes, package.loaded.pal_rules = nil, nil
+        package.loaded.pal_fixes, package.loaded.pal_rules, package.loaded.pouches = nil, nil, nil
         package.preload.pal_fixes = nil
         os.remove(root .. "palatable.log")
         return ok, table.concat(printed)
@@ -647,7 +647,18 @@ do
     run(40)
     eq(#trapped.moves, 1, "rescued"); eq(logged("^Rescue: Sheep stood still for 20 s"), 1, "and the line is written"); eq(logged("first sweep done"), 1, "first sweep line too")
     ok, all = boot(function() package.preload.pal_fixes = function() return function() return { start = function() return false end } end end end)
-    check(all:find("loaded: nothing to do, both pal fixes are off"), "both off is said in the verdict")
+    check(all:find("loaded: nothing to do, everything is off"), "everything off is said in the verdict")
+    -- a pouch module that does not load: the Pal fixes still start, and the verdict says the error
+    local started = 0
+    ok, all = boot(function()
+        package.preload.pal_fixes = function() return function() return { start = function() started = started + 1; return true end } end end
+        package.preload.pouches = function() error("pouch file broken") end
+    end)
+    package.preload.pouches = nil
+    eq(started, 1, "the Pal fixes start although the pouch module did not load"); check(all:find("loaded WITH ERRORS: .*pouch file broken"), "and the verdict names the pouch error")
+    ok, all = boot(function() package.preload.pouches = function() return function() return { start = function() error("pouch start broke") end } end end end)
+    package.preload.pouches = nil
+    check(all:find("loaded WITH ERRORS: .*pouch start broke"), "a pouch start that raises gives the error verdict")
 end
 
 print("test_pal_fixes: " .. checks .. " checks passed")
