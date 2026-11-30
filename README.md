@@ -45,11 +45,18 @@ and edits no save.
 
 ## Share your experience
 
-Comments, stories from your own bases and bug reports will be very welcome once
-the mod has its pages. They are not open yet; this section will link them.
+We'd love to hear how Palatable plays on your server! Leave a comment, share
+your experience, or [report a bug](https://github.com/leloraxe/Palatable/issues)
+so we can investigate and improve it. For bugs, include your game and UE4SS
+versions, what you expected, what happened, and the lines of `palatable.log`
+from that moment. Remove personal information before sharing logs.
 
 ## Credits and permissions
 
-Made with OpenAI Codex and Claude under lelorax's direction. Unofficial Palworld
-mod, not affiliated with Pocketpair. All rights reserved; see
-[LICENSE.txt](LICENSE.txt).
+Made with OpenAI Codex and Claude under LeLorax's direction. The Lua code, tests
+and documentation are AI-generated. The author tested the mod in game, on his own
+dedicated server. No AI service runs inside the mod.
+
+Unofficial Palworld mod, not affiliated with Pocketpair. All rights reserved;
+download and use are allowed. Reuploads, published modifications and reuse
+require permission. See [LICENSE.txt](LICENSE.txt).
